@@ -1,0 +1,196 @@
+<!-- Full screen container -->
+<div class="h-screen bg-gray-50 flex flex-col overflow-hidden">
+  <!-- Header section -->
+  <div class="flex-shrink-0 p-4 bg-white shadow-sm border-b">
+    <div class="flex justify-between items-center">
+      <h1 class="text-2xl font-bold text-gray-800">Download Records</h1>
+
+      <div class="flex items-center gap-4">
+        <!-- Start Date Picker -->
+        <div class="flex items-center gap-2">
+          <label class="text-sm font-medium text-gray-700">Select Month:</label>
+          <input
+            type="month"
+            [(ngModel)]="startDate"
+            (change)="loadRecords()"
+            class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-48 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          />
+        </div>
+
+        <!-- Load Records Button -->
+        <!-- <button
+          (click)="loadRecords()"
+          [disabled]="isLoading"
+          class="bg-green-600 text-white text-sm px-4 py-2 rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        > -->
+          <!-- Loading Spinner -->
+          <!-- <svg
+            *ngIf="isLoading"
+            class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+           -->
+          <!-- Refresh Icon -->
+          <!-- <svg
+            *ngIf="!isLoading"
+            class="w-4 h-4 inline mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+            ></path>
+          </svg>
+          
+          {{ isLoading ? 'Loading...' : 'Load Records' }}
+        </button> -->
+
+        <!-- Error Message -->
+        <div *ngIf="errorMessage" class="text-red-600 text-sm max-w-xs">
+          {{ errorMessage }}
+        </div>
+
+        <!-- Download PDF Button -->
+        <button
+          (click)="downloadPDF()"
+          [disabled]="filteredRecords.length === 0"
+          class="bg-blue-600 text-white text-sm px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors duration-200 shadow-md hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+        >
+          <!-- Download Icon -->
+          <svg
+            class="w-4 h-4 inline mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            ></path>
+          </svg>
+          
+          Download PDF ({{ filteredRecords.length }})
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table container -->
+  <div class="flex-1 overflow-hidden">
+    <div class="h-full overflow-auto p-8">
+      <table class="w-full border-collapse bg-white" id="serviceTable">
+        <!-- Sticky header -->
+        <thead class="bg-blue-600 sticky top-0 z-10">
+          <tr>
+            <th
+              class="border border-gray-300 px-6 py-4 text-left text-sm font-semibold text-white uppercase tracking-wider"
+            >
+              Date
+            </th>
+            <th
+              class="border border-gray-300 px-6 py-4 text-left text-sm font-semibold text-white uppercase tracking-wider"
+            >
+              Company
+            </th>
+            <th
+              class="border border-gray-300 px-6 py-4 text-left text-sm font-semibold text-white uppercase tracking-wider"
+            >
+              Technician
+            </th>
+            <th
+              class="border border-gray-300 px-6 py-4 text-left text-sm font-semibold text-white uppercase tracking-wider"
+            >
+              Status
+            </th>
+          </tr>
+        </thead>
+
+        <!-- Table body -->
+        <tbody class="bg-white divide-y divide-gray-200">
+          <tr *ngFor="let record of filteredRecords" class="hover:bg-gray-50 transition-colors duration-150">
+            <td
+              class="border border-gray-300 px-6 py-4 text-sm text-gray-900 font-medium"
+            >
+              {{ record.date | date: 'yyyy-MM-dd' }}
+            </td>
+            <td class="border border-gray-300 px-6 py-4 text-sm text-gray-900">
+              {{ record.companyName }}
+            </td>
+            <td class="border border-gray-300 px-6 py-4 text-sm text-gray-900">
+              {{ record.technicianEmail }}
+            </td>
+            <td class="border border-gray-300 px-6 py-4 text-sm">
+              <span
+                class="inline-flex px-3 py-1 text-xs font-semibold rounded-full"
+                [ngClass]="getStatusClass(record.status)"
+              >
+                {{ record.status }}
+              </span>
+            </td>
+          </tr>
+          
+          <!-- No records message -->
+          <tr *ngIf="filteredRecords.length === 0 && !isLoading && !errorMessage">
+            <td colspan="4" class="border border-gray-300 px-6 py-8 text-center text-gray-500">
+              <div class="flex flex-col items-center">
+                <svg class="w-12 h-12 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+                <p class="text-lg font-medium">No records found</p>
+                <p class="text-sm">Select a month and click "Load Records" to fetch data</p>
+              </div>
+            </td>
+          </tr>
+          
+          <!-- Initial state message -->
+          <tr *ngIf="filteredRecords.length === 0 && !isLoading && !errorMessage && !startDate">
+            <td colspan="4" class="border border-gray-300 px-6 py-8 text-center text-gray-500">
+              <div class="flex flex-col items-center">
+                <svg class="w-12 h-12 text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3a2 2 0 012-2h4a2 2 0 012 2v4m-6 9l6-6m0 0l6 6m-6-6v12"></path>
+                </svg>
+                <p class="text-lg font-medium">Ready to load records</p>
+                <p class="text-sm">Select a month and click "Load Records"</p>
+              </div>
+            </td>
+          </tr>
+          
+          <!-- Loading message -->
+          <tr *ngIf="isLoading">
+            <td colspan="4" class="border border-gray-300 px-6 py-8 text-center text-gray-500">
+              <div class="flex flex-col items-center">
+                <svg class="animate-spin h-8 w-8 text-blue-600 mb-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                  <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <p class="text-lg font-medium">Loading records...</p>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
